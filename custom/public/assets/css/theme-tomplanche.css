@@ -1,18 +1,5 @@
 @import url("./theme-forgejo-dark.css");
 
-/* same palette as tomplanche.com (main.scss's --zed-* variables) */
-:root {
-    --color-primary: #1348dc;
-    --color-primary-dark-1: #103dbb;
-    --color-body: #121316;
-    --color-box-body: #1c1d20;
-    --color-text: oklch(80.9% 0.105 251.813);
-    --color-accent: #1348dc;
-}
-
-/* same typefaces as tomplanche.com: PP Supply Mono for body/UI text, PP Mondwest for
-   headings. FK Raster Grotesk is deliberately not used here, its file is an
-   evaluation-only trial build, not licensed for production use. */
 @font-face {
     font-family: "PP Supply Mono";
     src: url("/assets/fonts/PPSupplyMono/PPSupplyMono-Ultralight.woff2")
@@ -41,8 +28,6 @@
     font-weight: bold;
     font-style: normal;
 }
-
-/* Monaspace Krypton (GitHub's open-source monospace family, SIL OFL), for the navbar and footer */
 @font-face {
     font-family: "Monaspace Krypton";
     src: url("/assets/fonts/MonaspaceKrypton/MonaspaceKrypton-Regular.otf")
@@ -76,7 +61,6 @@ body {
     font-weight: 600;
 
     white-space: nowrap;
-    color: var(--color-text);
 }
 @media (max-width: 480px) {
     #navbar-logo::after {
