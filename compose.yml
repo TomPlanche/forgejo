@@ -1,0 +1,36 @@
+services:
+    forgejo:
+        image: codeberg.org/forgejo/forgejo:16.0.4
+        container_name: forgejo
+        restart: unless-stopped
+        environment:
+            USER_UID: 1000
+            USER_GID: 1000
+
+            FORGEJO__database__DB_TYPE: sqlite3
+
+            FORGEJO__other__SHOW_FOOTER_POWERED_BY: "false"
+            FORGEJO__other__SHOW_FOOTER_TEMPLATE_LOAD_TIME: "true"
+            FORGEJO__other__SHOW_FOOTER_VERSION: "true"
+
+            FORGEJO__security__INSTALL_LOCK: "true"
+            FORGEJO__security__REVERSE_PROXY_TRUSTED_PROXIES: 172.16.0.0/12,10.10.0.0/24,127.0.0.0/8
+
+            FORGEJO__server__DOMAIN: git.tomplanche.com
+            FORGEJO__server__ROOT_URL: https://git.tomplanche.com/
+            FORGEJO__server__SSH_DOMAIN: git.tomplanche.com
+            FORGEJO__server__SSH_PORT: 2223
+
+            FORGEJO__service__DISABLE_REGISTRATION: "true"
+
+            FORGEJO__ui__DEFAULT_THEME: tomplanche
+            FORGEJO__ui__THEMES: forgejo-auto,forgejo-light,forgejo-dark,tomplanche
+        volumes:
+            - ./data:/data
+            - ./custom/templates:/data/gitea/templates:ro
+            - ./custom/public:/data/gitea/public:ro
+            - /etc/timezone:/etc/timezone:ro
+            - /etc/localtime:/etc/localtime:ro
+        ports:
+            - "127.0.0.1:3000:3000"
+            - "10.10.0.2:2222:22"

@@ -1,0 +1,31 @@
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:16.0.4
+    container_name: forgejo-local
+    environment:
+      USER_UID: 1000
+      USER_GID: 1000
+
+      FORGEJO____RUN_MODE: dev
+
+      FORGEJO__database__DB_TYPE: sqlite3
+
+      FORGEJO__other__SHOW_FOOTER_POWERED_BY: "false"
+      FORGEJO__other__SHOW_FOOTER_TEMPLATE_LOAD_TIME: "true"
+      FORGEJO__other__SHOW_FOOTER_VERSION: "true"
+
+      FORGEJO__security__INSTALL_LOCK: "true"
+
+      FORGEJO__server__DOMAIN: localhost
+      FORGEJO__server__ROOT_URL: http://localhost:3000/
+
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+
+      FORGEJO__ui__DEFAULT_THEME: tomplanche
+      FORGEJO__ui__THEMES: forgejo-auto,forgejo-light,forgejo-dark,tomplanche
+    volumes:
+      - ./data-local:/data
+      - ./custom/templates:/data/gitea/templates
+      - ./custom/public:/data/gitea/public
+    ports:
+      - "127.0.0.1:3000:3000"

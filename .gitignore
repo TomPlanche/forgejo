@@ -1,0 +1,5 @@
+data/
+data-local/
+.env
+.DS_Store
+custom/public/assets/fonts/
