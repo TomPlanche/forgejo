@@ -28,6 +28,7 @@
     font-weight: bold;
     font-style: normal;
 }
+
 @font-face {
     font-family: "Monaspace Krypton";
     src: url("/assets/fonts/MonaspaceKrypton/MonaspaceKrypton-Regular.otf")
@@ -43,8 +44,37 @@
     font-style: normal;
 }
 
+@font-face {
+    font-family: "Zed Plex Mono";
+    src: url("/assets/fonts/Zed Plex Mono/ZedPlexMono.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+@font-face {
+    font-family: "Zed Plex Mono";
+    src: url("/assets/fonts/Zed Plex Mono/ZedPlexMono-SemiBold.ttf")
+        format("truetype");
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Monocraft";
+    src: url("/assets/fonts/Monocraft.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+}
+
+:root {
+    --tp-fonts-code: "Monocraft", var(--fonts-monospace);
+}
+
 body {
-    font-family: "PP Supply Mono", monospace;
+    font-family: "Zed Plex Mono", monospace;
+}
+
+a {
+    font-family: "Monaspace Krypton", monospace;
 }
 
 #navbar,
@@ -77,9 +107,25 @@ body {
     font-size: 0.8em;
 }
 
-/* the built-in "center" class only sets text-align, which centers inline
-   content inside an element, not the element itself within its parent */
-.page-content.home img.logo {
+.tp-hero img.logo {
     display: block;
     margin: 0 auto;
+    max-width: 220px;
+}
+
+.tp-hero p.large {
+    font-size: 16px;
+}
+
+.lines-num,
+.lines-code,
+.code-inner,
+.shortsha {
+    font-family: var(--tp-fonts-code);
+}
+
+.markup pre,
+.markup code,
+.markup tt {
+    font-family: var(--tp-fonts-code);
 }
