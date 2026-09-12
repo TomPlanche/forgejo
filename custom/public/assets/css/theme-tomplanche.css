@@ -53,6 +53,10 @@ body {
     font-family: "Monaspace Krypton", monospace;
 }
 
+#navbar a[href="/milestones"] {
+    display: none;
+}
+
 #navbar-logo::after {
     content: "Tom Planche's Forgejo";
     margin-left: 0.6em;
