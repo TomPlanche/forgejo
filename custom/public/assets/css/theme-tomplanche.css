@@ -118,15 +118,19 @@ a {
     gap: 2rem;
 }
 
+.tp-recent-activity {
+    width: 100%;
+}
+
 .tp-recent-activity-list {
     list-style: none;
-    margin: 0;
+    margin: 0 auto;
     padding: 0;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    width: 100%;
-    max-width: 480px;
+    width: fit-content;
+    max-width: 100%;
     box-sizing: border-box;
 }
 .tp-recent-activity-item {
@@ -160,9 +164,28 @@ a {
     gap: 0.15rem;
     text-align: right;
 }
-.tp-recent-activity-lang {
+.tp-recent-activity-top {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.6rem;
+}
+.tp-recent-activity-lang,
+.tp-recent-activity-extra {
     color: var(--color-text-light-2);
     white-space: nowrap;
+}
+.tp-recent-activity-extra {
+    display: none;
+}
+@media (min-width: 768px) {
+    .tp-recent-activity-commits {
+        display: inline-flex;
+    }
+}
+@media (min-width: 1200px) {
+    .tp-recent-activity-size {
+        display: inline-flex;
+    }
 }
 .tp-recent-activity-when {
     color: var(--color-text-light-2);

@@ -34,6 +34,41 @@
         return `${Math.round(diffH / 24)}d ago`;
     };
 
+    // same octicons as the "ui segment repository-menu" bar on a repo page
+    const HISTORY_ICON = '<svg viewBox="0 0 16 16" class="svg octicon-history" aria-hidden="true" width="16" height="16"><path d="m.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177M7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.75.75 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4"/></svg>';
+    const DATABASE_ICON = '<svg viewBox="0 0 16 16" class="svg octicon-database" aria-hidden="true" width="16" height="16"><path d="M1 3.5c0-.626.292-1.165.7-1.59.406-.422.956-.767 1.579-1.041C4.525.32 6.195 0 8 0s3.475.32 4.722.869c.622.274 1.172.62 1.578 1.04.408.426.7.965.7 1.591v9c0 .626-.292 1.165-.7 1.59-.406.422-.956.767-1.579 1.041C11.476 15.68 9.806 16 8 16c-1.805 0-3.475-.32-4.721-.869-.623-.274-1.173-.62-1.579-1.04-.408-.426-.7-.965-.7-1.591Zm1.5 0c0 .133.058.318.282.551.227.237.591.483 1.101.707C4.898 5.205 6.353 5.5 8 5.5s3.101-.295 4.118-.742c.508-.224.873-.471 1.1-.708.224-.232.282-.417.282-.55s-.058-.318-.282-.551c-.227-.237-.591-.483-1.101-.707C11.102 1.795 9.647 1.5 8 1.5s-3.101.295-4.118.742c-.508.224-.873.471-1.1.708-.224.232-.282.417-.282.55m0 4.5c0 .133.058.318.282.551.227.237.591.483 1.101.707C4.898 9.705 6.353 10 8 10s3.101-.295 4.118-.742c.508-.224.873-.471 1.1-.708.224-.232.282-.417.282-.55V5.724c-.241.15-.503.286-.778.407C11.475 6.68 9.805 7 8 7s-3.475-.32-4.721-.869a6 6 0 0 1-.779-.407Zm0 2.225V12.5c0 .133.058.318.282.55.227.237.592.484 1.1.708 1.016.447 2.471.742 4.118.742s3.102-.295 4.117-.742c.51-.224.874-.47 1.101-.707.224-.233.282-.418.282-.551v-2.275c-.241.15-.503.285-.778.406-1.247.549-2.917.869-4.722.869s-3.475-.32-4.721-.869a6 6 0 0 1-.779-.406"/></svg>';
+
+    // repo.size from the API is int(bytes / 1024), a server-side truncated
+    // whole-KiB integer (see services/convert/repository.go), not the raw byte
+    // count the repo page itself displays. That truncation is why a repo under
+    // 1 KiB (e.g. "688 B" on the repo page) always comes through the API as 0:
+    // the byte-level precision needed to show "688 B" here is simply never
+    // exposed by this endpoint, there's no way to recover it client-side.
+    const humanSize = (kib) => {
+        if (kib < 1) {
+            return {value: "< 1", unit: "KiB"};
+        }
+
+        const units = ["KiB", "MiB", "GiB"];
+        let val = kib;
+        let i = 0;
+        while (val >= 1024 && i < units.length - 1) {
+            val /= 1024;
+            i++;
+        }
+
+        return {value: val.toFixed(1), unit: units[i]};
+    };
+
+    const commitCount = async (fullName) => {
+        try {
+            const res = await fetch(`/api/v1/repos/${fullName}/commits?limit=1&stat=false`);
+            return res.headers.get("X-Total");
+        } catch {
+            return null;
+        }
+    };
+
     try {
         const [reposRes, colorsRes] = await Promise.all([
             fetch("/api/v1/repos/search?sort=updated&order=desc&limit=10"),
@@ -47,17 +82,33 @@
             return;
         }
 
-        list.innerHTML = data.map((repo) => {
+        const commitCounts = await Promise.all(data.map((repo) => commitCount(repo.full_name)));
+
+        list.innerHTML = data.map((repo, i) => {
             const color = LANGUAGE_COLORS[repo.language];
             const lang = repo.language
                 ? `<span class="tp-recent-activity-lang flex-text-inline">${color ? `<i class="color-icon" style="background-color: ${color}"></i>` : ""}${escapeHtml(repo.language)}</span>`
                 : "";
+
+            const commits = commitCounts[i];
+            const commitsWidget = commits
+                ? `<span class="tp-recent-activity-extra tp-recent-activity-commits flex-text-inline">${HISTORY_ICON} <b>${commits}</b> commit${commits === "1" ? "" : "s"}</span>`
+                : "";
+
+            const size = humanSize(repo.size);
+            const sizeTooltip = size.value === "< 1" ? "< 1 KiB" : `~${size.value} ${size.unit}`;
+            const sizeWidget = `<span class="tp-recent-activity-extra tp-recent-activity-size flex-text-inline" data-tooltip-content="${sizeTooltip}">${DATABASE_ICON} <b>${size.value}</b> ${size.unit}</span>`;
+
             return `
                 <li>
                     <a href="${escapeHtml(repo.html_url)}" class="tp-recent-activity-item">
                         <span class="tp-recent-activity-name">${escapeHtml(repo.full_name)}</span>
                         <span class="tp-recent-activity-meta">
-                            ${lang}
+                            <span class="tp-recent-activity-top flex-text-inline">
+                                ${lang}
+                                ${commitsWidget}
+                                ${sizeWidget}
+                            </span>
                             <span class="tp-recent-activity-when">updated ${timeAgo(repo.updated_at)}</span>
                         </span>
                     </a>
