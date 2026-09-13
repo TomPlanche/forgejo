@@ -88,6 +88,38 @@ a {
     display: none;
 }
 
+.page-content.explore.repositories a[href$="/stars"],
+.page-content.explore.repositories a[href$="/forks"] {
+    display: none;
+}
+
+/* Filter/Sort dropdown items: !important is needed because Fomantic's own
+   ".ui.menu .ui.dropdown.item .menu .item:not(.filtered)" rule (8 classes)
+   otherwise outranks any selector built on ".page-content.explore.repositories" */
+.page-content.explore.repositories label:has(> input[name="fork"]),
+.page-content.explore.repositories .divider:has(+ label > input[name="fork"][value="1"]) {
+    display: none !important;
+}
+.page-content.explore.repositories label:has(> input[name="sort"][value="moststars"]),
+.page-content.explore.repositories label:has(> input[name="sort"][value="feweststars"]),
+.page-content.explore.repositories label:has(> input[name="sort"][value="mostforks"]),
+.page-content.explore.repositories label:has(> input[name="sort"][value="fewestforks"]) {
+    display: none !important;
+}
+
+/* watch/star/fork on a repo page, matched by icon rather than by class
+   (both are the generic "ui labeled button" shared by all three) or by the
+   "Sign in to..." tooltip (only present when logged out); this way it works
+   the same whether signed in or not, and leaves the RSS button alone.
+   !important is needed here: Fomantic's own ".ui.labeled.button:not(.icon)"
+   rule has higher specificity (3 classes vs. our 2 classes + 1 type) and
+   would otherwise win and keep the watch/fork buttons visible */
+.repo-buttons > div:has(.octicon-eye),
+.repo-buttons > form:has(.octicon-star),
+.repo-buttons > div:has(.octicon-repo-forked) {
+    display: none !important;
+}
+
 #navbar-logo::after {
     content: "Tom Planche's Forgejo";
     margin-left: 0.6em;
