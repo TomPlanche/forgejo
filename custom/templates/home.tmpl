@@ -53,12 +53,14 @@
                 ? `<span class="tp-recent-activity-lang flex-text-inline">${color ? `<i class="color-icon" style="background-color: ${color}"></i>` : ""}${escapeHtml(repo.language)}</span>`
                 : "";
             return `
-                <li class="tp-recent-activity-item">
-                    <a href="${escapeHtml(repo.html_url)}">${escapeHtml(repo.full_name)}</a>
-                    <span class="tp-recent-activity-meta">
-                        ${lang}
-                        <span class="tp-recent-activity-when">updated ${timeAgo(repo.updated_at)}</span>
-                    </span>
+                <li>
+                    <a href="${escapeHtml(repo.html_url)}" class="tp-recent-activity-item">
+                        <span class="tp-recent-activity-name">${escapeHtml(repo.full_name)}</span>
+                        <span class="tp-recent-activity-meta">
+                            ${lang}
+                            <span class="tp-recent-activity-when">updated ${timeAgo(repo.updated_at)}</span>
+                        </span>
+                    </a>
                 </li>
             `;
         }).join("");
