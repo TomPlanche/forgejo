@@ -6,6 +6,53 @@
         <h1 class="center">Personal Forge, hosted on my own hardware ^^</h1>
         <p class="large center">Check <a href="/tom?tab=repositories">my repositories</a> :)</p>
     </div>
+
+    <div class="tp-recent-activity">
+        <h2 class="center">Recent activity</h2>
+        <ul id="tp-recent-activity-list" class="tp-recent-activity-list">
+            <li class="tp-recent-activity-empty">Loading...</li>
+        </ul>
+    </div>
 </div>
+
+<script>
+(async () => {
+    const list = document.getElementById("tp-recent-activity-list");
+    const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+
+    const timeAgo = (iso) => {
+        const diffH = Math.round((Date.now() - new Date(iso).getTime()) / 3600000);
+        if (diffH < 1) {
+            return "just now";
+        }
+        if (diffH < 24) {
+            return `${diffH}h ago`;
+        }
+
+        return `${Math.round(diffH / 24)}d ago`;
+    };
+
+    try {
+        const res = await fetch("/api/v1/repos/search?sort=updated&order=desc&limit=10");
+        const {data} = await res.json();
+
+        if (!data || !data.length) {
+            list.innerHTML = '<li class="tp-recent-activity-empty">No public activity yet.</li>';
+            return;
+        }
+
+        list.innerHTML = data.map((repo) => `
+            <li class="tp-recent-activity-item">
+                <a href="${escapeHtml(repo.html_url)}">${escapeHtml(repo.full_name)}</a>
+                <span class="tp-recent-activity-when">updated ${timeAgo(repo.updated_at)}</span>
+            </li>
+        `).join("");
+    } catch {
+        list.innerHTML = '<li class="tp-recent-activity-empty">Could not load recent activity.</li>';
+    }
+})();
+</script>
 
 {{template "base/footer" .}}
