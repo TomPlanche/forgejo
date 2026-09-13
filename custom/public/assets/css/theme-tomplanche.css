@@ -83,7 +83,8 @@ a {
     font-family: "Monaspace Krypton", monospace;
 }
 
-#navbar a[href="/milestones"] {
+#navbar a[href="/milestones"],
+#navbar a[href="https://forgejo.org/docs/latest/"] {
     display: none;
 }
 
