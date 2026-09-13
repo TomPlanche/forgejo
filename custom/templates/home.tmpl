@@ -22,22 +22,6 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     }[c]));
 
-    // same colors as GitHub Linguist / Forgejo's own language filter
-    // (github-linguist/linguist languages.yml), not guessed
-    const LANGUAGE_COLORS = {
-        "Assembly": "#6E4C13", "C": "#555555", "C#": "#7355dd", "C++": "#f34b7d",
-        "CSS": "#663399", "Clojure": "#db5855", "Crystal": "#000100", "Dart": "#00B4AB",
-        "Dockerfile": "#384d54", "Elixir": "#6e4a7e", "Erlang": "#B83998", "F#": "#b845fc",
-        "Go": "#00ADD8", "Groovy": "#4298b8", "HTML": "#e34c26", "Haskell": "#5e5086",
-        "JSON": "#292929", "Java": "#b07219", "JavaScript": "#f1e05a", "Julia": "#a270ba",
-        "Kotlin": "#A97BFF", "Lua": "#000080", "Makefile": "#427819", "Markdown": "#083fa1",
-        "Nim": "#ffc200", "OCaml": "#ef7a08", "Objective-C": "#438eff", "PHP": "#4F5D95",
-        "Perl": "#0298c3", "PowerShell": "#012456", "Python": "#3572A5", "R": "#198CE7",
-        "Ruby": "#701516", "Rust": "#dea584", "SCSS": "#c6538c", "Scala": "#c22d40",
-        "Shell": "#89e051", "Svelte": "#ff3e00", "Swift": "#F05138", "TeX": "#3D6117",
-        "TypeScript": "#3178c6", "Vue": "#41b883", "YAML": "#cb171e", "Zig": "#ec915c",
-    };
-
     const timeAgo = (iso) => {
         const diffH = Math.round((Date.now() - new Date(iso).getTime()) / 3600000);
         if (diffH < 1) {
@@ -51,8 +35,12 @@
     };
 
     try {
-        const res = await fetch("/api/v1/repos/search?sort=updated&order=desc&limit=10");
-        const {data} = await res.json();
+        const [reposRes, colorsRes] = await Promise.all([
+            fetch("/api/v1/repos/search?sort=updated&order=desc&limit=10"),
+            fetch("/assets/js/language-colors.json"),
+        ]);
+        const {data} = await reposRes.json();
+        const LANGUAGE_COLORS = await colorsRes.json();
 
         if (!data || !data.length) {
             list.innerHTML = '<li class="tp-recent-activity-empty">No public activity yet.</li>';

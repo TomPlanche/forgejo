@@ -132,17 +132,21 @@ a {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    flex-wrap: wrap;
     gap: 0.25rem 1rem;
     padding: 0.4rem 0.8rem;
     background: var(--color-box-body);
     border-radius: 3px;
+}
+.tp-recent-activity-item > a {
+    flex: 1 1 auto;
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 .tp-recent-activity-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    flex-shrink: 0;
     gap: 0.15rem;
     text-align: right;
 }
