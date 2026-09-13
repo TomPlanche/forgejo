@@ -131,13 +131,24 @@ a {
 .tp-recent-activity-item {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: flex-start;
     flex-wrap: wrap;
     gap: 0.25rem 1rem;
     padding: 0.4rem 0.8rem;
     background: var(--color-box-body);
     border-radius: 3px;
     overflow-wrap: anywhere;
+}
+.tp-recent-activity-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    text-align: right;
+}
+.tp-recent-activity-lang {
+    color: var(--color-text-light-2);
+    white-space: nowrap;
 }
 .tp-recent-activity-when {
     color: var(--color-text-light-2);
