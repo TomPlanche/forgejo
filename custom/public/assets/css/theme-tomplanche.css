@@ -100,6 +100,12 @@ a {
     #navbar-logo::after {
         content: none;
     }
+
+    .footer-version,
+    .footer-load-time,
+    .page-footer a[href="/api/swagger"] {
+        display: none;
+    }
 }
 
 .home {
@@ -118,15 +124,20 @@ a {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    min-width: 320px;
+    width: 100%;
+    max-width: 480px;
+    box-sizing: border-box;
 }
 .tp-recent-activity-item {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
     padding: 0.4rem 0.8rem;
     background: var(--color-box-body);
     border-radius: 3px;
+    overflow-wrap: anywhere;
 }
 .tp-recent-activity-when {
     color: var(--color-text-light-2);

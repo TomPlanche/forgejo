@@ -2,21 +2,25 @@
 
 	<div class="left-links" role="contentinfo" aria-label="{{ctx.Locale.Tr "aria.footer.software"}}">
 
-		<a href="https://tomplanche.com" target="_blank" rel="noopener noreferrer">&copy; Tom Planche</a> -
+		<a href="https://tomplanche.com" target="_blank" rel="noopener noreferrer">&copy; Tom Planche</a>
 
 		{{if (or .ShowFooterVersion .PageIsAdmin)}}
 
-			{{ctx.Locale.Tr "version"}}:
+			<span class="footer-version">
 
-			{{if .IsAdmin}}
+				- {{ctx.Locale.Tr "version"}}:
 
-				<a href="{{AppSubUrl}}/admin/config">{{AppVerNoMetadata}}</a>
+				{{if .IsAdmin}}
 
-			{{else}}
+					<a href="{{AppSubUrl}}/admin/config">{{AppVerNoMetadata}}</a>
 
-				{{AppVerNoMetadata}}
+				{{else}}
 
-			{{end}}
+					{{AppVerNoMetadata}}
+
+				{{end}}
+
+			</span>
 
 		{{end}}
 
