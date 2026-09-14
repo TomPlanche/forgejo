@@ -1,0 +1,3 @@
+[submodule "forgejo-sync"]
+	path = forgejo-sync
+	url = https://github.com/TomPlanche/forgejo-sync.git

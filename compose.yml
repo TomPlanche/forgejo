@@ -9,6 +9,12 @@ services:
 
             FORGEJO__database__DB_TYPE: sqlite3
 
+            # default MIGRATE is 600s, too short for large repos (e.g. zed, typst-packages), which then get cloned partway and deleted on timeout; MIRROR covers the same repos on their periodic pull-mirror resync afterward
+            FORGEJO__git.timeout__MIGRATE: "3600"
+            FORGEJO__git.timeout__MIRROR: "3600"
+            FORGEJO__git.timeout__CLONE: "3600"
+            FORGEJO__git.timeout__PULL: "3600"
+
             FORGEJO__other__SHOW_FOOTER_POWERED_BY: "false"
             FORGEJO__other__SHOW_FOOTER_TEMPLATE_LOAD_TIME: "true"
             FORGEJO__other__SHOW_FOOTER_VERSION: "true"
