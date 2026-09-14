@@ -18,7 +18,7 @@ fi
 AUTO_CONFIRM="${AUTO_CONFIRM:-false}"
 MIRROR_INTERVAL="${MIRROR_INTERVAL:-10m}"
 
-# Each repo gets both a pull mirror (from GitHub) and a push mirror (to GitHub), see ensure_push_mirror.
+# Pull mirror source is the upstream repo (A), not the fork (B): Forgejo becomes the primary place to work, B stays a passive push-mirror target used only to open PRs against A.
 
 # Reads from /dev/tty: the main loop's stdin is already the piped repo list, not the keyboard.
 confirm_import() {
@@ -38,76 +38,6 @@ confirm_import() {
     y|Y|yes|Yes) return 0 ;;
     *) return 1 ;;
   esac
-}
-
-# Forgejo does not rewrite github.com/.../blob/... image links to raw content like github.com does, so they render broken.
-# Fixed via a local clone + commit (not the Contents API) so the commit is signed with our own key, not GitHub's web-flow key.
-fix_readme_blob_images() {
-  local full_name="$1"
-  local can_push="$2"
-  local default_branch="$3"
-
-  if [[ "$can_push" != "true" ]]; then
-    return 0
-  fi
-
-  local readme_path
-  readme_path=$(curl -sf -H "Authorization: token ${GITHUB_TOKEN}" \
-    "https://api.github.com/repos/${full_name}/readme" 2>/dev/null | jq -r '.path // empty')
-
-  if [[ -z "$readme_path" ]]; then
-    return 0
-  fi
-
-  local clone_dir
-  clone_dir=$(mktemp -d)
-
-  if ! GIT_LFS_SKIP_SMUDGE=1 git clone --quiet --depth 1 --branch "$default_branch" \
-    "https://x-access-token:${GITHUB_TOKEN}@github.com/${full_name}.git" "$clone_dir" 2>/dev/null; then
-    echo "    README: could not clone ${full_name} to check it, skipping fix"
-
-    rm -rf "$clone_dir"
-
-    return 0
-  fi
-
-  local target_file="${clone_dir}/${readme_path}"
-  if [[ ! -f "$target_file" ]]; then
-    rm -rf "$clone_dir"
-
-    return 0
-  fi
-
-  local before_file
-  before_file=$(mktemp)
-  cp "$target_file" "$before_file"
-
-  sed -E -i.bak "s#github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/blob/([^)\" ]+\.(png|jpe?g|gif|webp|svg))#raw.githubusercontent.com/\1/\2#g" \
-    "$target_file"
-  rm -f "${target_file}.bak"
-
-  if diff -q "$before_file" "$target_file" >/dev/null; then
-    echo "    README: no broken blob image links found"
-
-    rm -f "$before_file"
-    rm -rf "$clone_dir"
-
-    return 0
-  fi
-
-  if (
-    cd "$clone_dir" &&
-    git add "$readme_path" &&
-    git commit --quiet -m "fix: rewrite GitHub blob image links to raw.githubusercontent.com" &&
-    git push --quiet origin "HEAD:${default_branch}"
-  ); then
-    echo "    README: fixed broken blob image links, pushed to ${full_name}"
-  else
-    echo "    README: fix failed to commit/push, see git output above"
-  fi
-
-  rm -f "$before_file"
-  rm -rf "$clone_dir"
 }
 
 # Adds a push mirror back to the same GitHub fork if one isn't already configured.
@@ -169,9 +99,9 @@ echo "${forks_json}" | jq -c '.[]' | while read -r repo_json; do
     "https://api.github.com/repos/${fork_full_name}")
 
   parent_full_name=$(echo "$detail" | jq -r '.parent.full_name // empty')
+  parent_clone_url=$(echo "$detail" | jq -r '.parent.clone_url // empty')
   clone_url=$(echo "$detail" | jq -r '.clone_url')
-  can_push=$(echo "$detail" | jq -r '.permissions.push // false')
-  default_branch=$(echo "$detail" | jq -r '.default_branch')
+  pull_source_url="${parent_clone_url:-$clone_url}"
 
   echo "==> ${fork_full_name} (upstream: ${parent_full_name:-unknown})"
 
@@ -180,15 +110,13 @@ echo "${forks_json}" | jq -c '.[]' | while read -r repo_json; do
     continue
   fi
 
-  fix_readme_blob_images "$fork_full_name" "$can_push" "$default_branch"
-
   http_code=$(curl -s -o /tmp/migrate_resp.json -w "%{http_code}" \
     -X POST "${FORGEJO_URL}/api/v1/repos/migrate" \
     -H "Authorization: token ${FORGEJO_TOKEN}" \
     -H "Content-Type: application/json" \
     -d @- <<EOF
 {
-  "clone_addr": "${clone_url}",
+  "clone_addr": "${pull_source_url}",
   "service": "github",
   "auth_token": "${GITHUB_TOKEN}",
   "uid": ${uid},
