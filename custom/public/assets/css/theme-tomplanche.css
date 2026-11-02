@@ -120,36 +120,6 @@ a {
     display: none !important;
 }
 
-/* real-commit-date heatmap, injected by custom/templates/custom/footer.tmpl
-   in place of Forgejo's own Action-log-based one */
-.tp-heatmap {
-    display: grid;
-    grid-template-rows: repeat(7, 1fr);
-    grid-auto-flow: column;
-    grid-auto-columns: 11px;
-    gap: 3px;
-    margin-top: 0.5rem;
-}
-.tp-heatmap-day {
-    display: block;
-    width: 11px;
-    height: 11px;
-    border-radius: 2px;
-    background: var(--color-box-body);
-}
-.tp-heatmap-day[data-level="1"] {
-    background: color-mix(in srgb, var(--color-primary) 25%, var(--color-box-body));
-}
-.tp-heatmap-day[data-level="2"] {
-    background: color-mix(in srgb, var(--color-primary) 50%, var(--color-box-body));
-}
-.tp-heatmap-day[data-level="3"] {
-    background: color-mix(in srgb, var(--color-primary) 75%, var(--color-box-body));
-}
-.tp-heatmap-day[data-level="4"] {
-    background: var(--color-primary);
-}
-
 #navbar-logo::after {
     content: "Tom Planche's Forgejo";
     margin-left: 0.6em;
