@@ -97,13 +97,18 @@ a {
    ".ui.menu .ui.dropdown.item .menu .item:not(.filtered)" rule (8 classes)
    otherwise outranks any selector built on ".page-content.explore.repositories" */
 .page-content.explore.repositories label:has(> input[name="fork"]),
-.page-content.explore.repositories .divider:has(+ label > input[name="fork"][value="1"]) {
+.page-content.explore.repositories
+    .divider:has(+ label > input[name="fork"][value="1"]) {
     display: none !important;
 }
-.page-content.explore.repositories label:has(> input[name="sort"][value="moststars"]),
-.page-content.explore.repositories label:has(> input[name="sort"][value="feweststars"]),
-.page-content.explore.repositories label:has(> input[name="sort"][value="mostforks"]),
-.page-content.explore.repositories label:has(> input[name="sort"][value="fewestforks"]) {
+.page-content.explore.repositories
+    label:has(> input[name="sort"][value="moststars"]),
+.page-content.explore.repositories
+    label:has(> input[name="sort"][value="feweststars"]),
+.page-content.explore.repositories
+    label:has(> input[name="sort"][value="mostforks"]),
+.page-content.explore.repositories
+    label:has(> input[name="sort"][value="fewestforks"]) {
     display: none !important;
 }
 
@@ -255,6 +260,12 @@ a {
 .markup code,
 .markup tt {
     font-family: var(--tp-fonts-code);
+}
+
+/* README blocks: Monocraft has no block glyphs (ASCII art), use a plain mono */
+.file-view.markup pre,
+.file-view.markup pre code {
+    font-family: -moz-fixed, var(--tp-fonts-code);
 }
 
 .ui.button,
