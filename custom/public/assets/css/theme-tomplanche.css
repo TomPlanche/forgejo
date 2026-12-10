@@ -245,6 +245,12 @@ a {
     max-width: 220px;
 }
 
+.tp-hero p.tp-logo-credit {
+    margin-top: 0.25em;
+    font-size: 0.8em;
+    color: var(--color-text-light-2);
+}
+
 .tp-hero p.large {
     font-size: 16px;
 }
